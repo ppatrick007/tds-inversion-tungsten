@@ -1,0 +1,9 @@
+# okmc_reverse/forward/data/binding_vac.csv
+# n,Eb_eV   (binding energy of nth vacancy to Vac_{n-1}; Ma et al. 2025 Table S3)
+2,-0.12
+3,-0.06
+4,0.84
+5,0.84
+6,1.88
+7,0.84
+8,1.39

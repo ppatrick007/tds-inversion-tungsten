@@ -1,0 +1,111 @@
+{
+  "model_note": "loaded committed artifacts/p7_gnn_model.pt",
+  "n_clusters": 8477,
+  "z_stats": {
+    "mean": 8.40592009219356,
+    "std": 0.6549219739927028,
+    "min": 5.525712490081787,
+    "max": 9.25955867767334
+  },
+  "corr_z_n": {
+    "pearson": 0.8809170109054503,
+    "spearman": 0.9366432577598597,
+    "constant_input": false
+  },
+  "corr_z_mmax": {
+    "pearson": 0.0,
+    "spearman": 0.0,
+    "constant_input": true
+  },
+  "corr_z_features": {
+    "lambda": {
+      "pearson": 0.24418092082119341,
+      "spearman": 0.3723698184835555,
+      "constant_input": false
+    },
+    "kappa2": {
+      "pearson": -0.5279593412327814,
+      "spearman": -0.541087338760613,
+      "constant_input": false
+    },
+    "f_coord": {
+      "pearson": 0.568744184374171,
+      "spearman": 0.7032577558489599,
+      "constant_input": false
+    },
+    "angle_mean": {
+      "pearson": 0.1617224438551062,
+      "spearman": 0.10390113267085642,
+      "constant_input": false
+    },
+    "angle_var": {
+      "pearson": 0.12610866701627976,
+      "spearman": 0.18599214875586337,
+      "constant_input": false
+    }
+  },
+  "linear_probe": {
+    "r2_n_from_z": 0.776014780102593,
+    "r2_n_from_features": 0.772053826001458,
+    "r2_z_from_features": 0.8927948953390982,
+    "r2_z_from_n": 0.776014780102593
+  },
+  "z_feature_importance": {
+    "lambda": {
+      "std_coeff": -1.9279875454516,
+      "abs_std_coeff": 1.9279875454516,
+      "drop_one_r2": 0.391022863606887,
+      "abs_pearson_z": 0.24418092082119341
+    },
+    "kappa2": {
+      "std_coeff": -0.549412103142872,
+      "abs_std_coeff": 0.549412103142872,
+      "drop_one_r2": 0.16939849326449952,
+      "abs_pearson_z": 0.5279593412327814
+    },
+    "f_coord": {
+      "std_coeff": 1.8393415228408796,
+      "abs_std_coeff": 1.8393415228408796,
+      "drop_one_r2": 0.5832356412855159,
+      "abs_pearson_z": 0.568744184374171
+    },
+    "angle_mean": {
+      "std_coeff": 0.19366521136562548,
+      "abs_std_coeff": 0.19366521136562548,
+      "drop_one_r2": 0.011697134467028802,
+      "abs_pearson_z": 0.1617224438551062
+    },
+    "angle_var": {
+      "std_coeff": -0.031158746457059835,
+      "abs_std_coeff": 0.031158746457059835,
+      "drop_one_r2": 0.0009139487951935754,
+      "abs_pearson_z": 0.12610866701627976
+    }
+  },
+  "dominant_feature_for_z": "f_coord",
+  "dominant_feature_for_z_by_stdcoeff": "lambda",
+  "dominant_feature_criterion": "max drop-one-out R^2 (unique variance of z explained)",
+  "bottleneck_dim_ablation": {
+    "subset_n_clusters": 2500,
+    "subset_n_examples": 57500,
+    "test_mae_by_dim_eV": {
+      "1": 0.04208185896277428,
+      "2": 0.041203081607818604,
+      "4": 0.025523055344820023
+    },
+    "detail": {
+      "1": {
+        "test_mae_eV": 0.04208185896277428,
+        "best_val_mae_eV": 0.03832511603832245
+      },
+      "2": {
+        "test_mae_eV": 0.041203081607818604,
+        "best_val_mae_eV": 0.037362609058618546
+      },
+      "4": {
+        "test_mae_eV": 0.025523055344820023,
+        "best_val_mae_eV": 0.024402758106589317
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# Pinned environment for reproducing the inversion and every paper figure/number.
+# Python 3.12 (tested on 3.12.9). Install into a fresh venv:  pip install -r requirements.txt
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.10.9
+scikit-learn==1.9.0
+torch==2.12.0
+sbi==0.26.1
+pytest==8.*

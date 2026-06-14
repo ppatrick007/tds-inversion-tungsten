@@ -1,0 +1,19 @@
+[project]
+name = "okmc-reverse"
+version = "0.0.1"
+description = "Inverse OKMC: amortized Bayesian inversion of H-TDS to vacancy configurations in tungsten"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "matplotlib>=3.8", "sbi>=0.26", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["okmc_reverse*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

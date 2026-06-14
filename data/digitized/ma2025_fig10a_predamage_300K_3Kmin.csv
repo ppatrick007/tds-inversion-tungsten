@@ -1,0 +1,22 @@
+# source: Ma et al., Acta Materialia 294 (2025) 121130, doi:10.1016/j.actamat.2025.121130; hand-digitized (~10%) from the Experiment trace, panel Fig.10a
+# pre-damage temperature: 300 K; heating rate: 3 K/min (0.05 K/s)
+# columns: T_K (temperature, K), rate (desorption rate, arb. per-panel units; SHAPE only -- absolute scale not used)
+# digitization uncertainty: ~10% (visual hand-digitization of a raster figure)
+T_K,rate
+470.0,0.0000
+510.0,0.1000
+540.0,0.3000
+570.0,0.8500
+590.0,1.5000
+605.0,2.0000
+625.0,1.9000
+660.0,1.5000
+690.0,1.3000
+720.0,1.4000
+760.0,1.4500
+790.0,1.4000
+820.0,1.1000
+860.0,0.6000
+900.0,0.2000
+940.0,0.0500
+980.0,0.0000

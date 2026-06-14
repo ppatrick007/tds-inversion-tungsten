@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.DS_Store
+.ipynb_checkpoints/
+# large regenerable GNN dataset (seed=0 via okmc_reverse/gnn/data.py)
+artifacts/p7_gnn_dataset.npz
+# local-only training/run outputs
+models/
+sbi-logs/
+# transient re-run capture logs
+artifacts/rerun_logs/

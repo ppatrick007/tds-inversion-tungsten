@@ -1,0 +1,134 @@
+{
+  "formula": "(kappa2 * angle_mean)^2",
+  "sign_orientation": -1,
+  "complexity": 2,
+  "monotone": true,
+  "collapse_r2_inrange": 0.045101614766710485,
+  "collapse_r2_extrap": 0.02759593905889768,
+  "collapse_r2_extrap_main_law": 0.017636686708244698,
+  "delta_e_eV": 0.7487656252717124,
+  "delta_e_extrap_eV": -0.298730290515377,
+  "corr_tau_z_pearson": 0.2825253020683604,
+  "corr_tau_z_spearman": 0.3153308986890928,
+  "beat_n_alone": true,
+  "beat_lambda_alone": true,
+  "r2_n_alone": 0.011253078608102651,
+  "r2_lambda_alone": 0.01264052574481389,
+  "margin_vs_n": 0.033848536158607834,
+  "margin_vs_lambda": 0.032461089021896594,
+  "partial_corr_survives": false,
+  "r_partial": 0.19972074479722646,
+  "r_raw": 0.2252070568157349,
+  "dominant_feature": "kappa2",
+  "dominant_scores": {
+    "lambda": 0.2681305738298324,
+    "kappa2": 0.5264510877253566,
+    "f_coord": 0.2327673414053527,
+    "angle_mean": 0.4472161625387958,
+    "angle_var": 0.10804835018229776
+  },
+  "extrap_law_formula": "(angle_var / (f_coord - angle_mean))",
+  "extrap_law_inrange_r2": 0.002978336137619886,
+  "config": {
+    "hidden": 64,
+    "n_layers": 3,
+    "complexity_penalty": 0.01,
+    "extrap_n": 20,
+    "n_clusters": 8477,
+    "n_examples": 194971,
+    "n_held_out_clusters": 847
+  },
+  "leaderboard": [
+    {
+      "formula": "(kappa2 * angle_mean)^2",
+      "complexity": 2,
+      "collapse_r2": 0.045101614766710485,
+      "slope": 0.7487656252717124
+    },
+    {
+      "formula": "lambda",
+      "complexity": 0,
+      "collapse_r2": 0.01264052574481389,
+      "slope": -0.01627682788688219
+    },
+    {
+      "formula": "((angle_mean)^2 * kappa2)",
+      "complexity": 2,
+      "collapse_r2": 0.025606671003317594,
+      "slope": 0.3839856058932254
+    },
+    {
+      "formula": "(kappa2)^2",
+      "complexity": 1,
+      "collapse_r2": 0.014757872002908456,
+      "slope": 0.09053536042524306
+    },
+    {
+      "formula": "sqrt(lambda)",
+      "complexity": 1,
+      "collapse_r2": 0.013697364767635278,
+      "slope": -0.018308215330348043
+    },
+    {
+      "formula": "((angle_var / lambda) - angle_var)",
+      "complexity": 2,
+      "collapse_r2": 0.022635730136840837,
+      "slope": -0.039191211277590225
+    },
+    {
+      "formula": "(angle_var - (angle_var / lambda))",
+      "complexity": 2,
+      "collapse_r2": 0.022635730136840837,
+      "slope": -0.039191211277590225
+    },
+    {
+      "formula": "(angle_mean)^2^2",
+      "complexity": 2,
+      "collapse_r2": 0.02161141416217549,
+      "slope": 0.6007215655324857
+    },
+    {
+      "formula": "((kappa2)^2 * lambda)",
+      "complexity": 2,
+      "collapse_r2": 0.018559224206919578,
+      "slope": 0.16883554380869578
+    },
+    {
+      "formula": "((lambda * angle_var) - angle_var)",
+      "complexity": 2,
+      "collapse_r2": 0.01852565826930619,
+      "slope": -0.033105109348587174
+    },
+    {
+      "formula": "(angle_var - (lambda * angle_var))",
+      "complexity": 2,
+      "collapse_r2": 0.01852565826930619,
+      "slope": -0.033105109348587174
+    },
+    {
+      "formula": "((f_coord / lambda) - f_coord)",
+      "complexity": 2,
+      "collapse_r2": 0.018344271791399525,
+      "slope": -0.025782278758376118
+    },
+    {
+      "formula": "(f_coord - (f_coord / lambda))",
+      "complexity": 2,
+      "collapse_r2": 0.018344271791399525,
+      "slope": -0.025782278758376118
+    },
+    {
+      "formula": "(lambda / (lambda)^2)",
+      "complexity": 2,
+      "collapse_r2": 0.016908291694092692,
+      "slope": -0.02702926061444977
+    },
+    {
+      "formula": "((kappa2 * angle_var) + lambda)",
+      "complexity": 2,
+      "collapse_r2": 0.015942149870289857,
+      "slope": -0.018196109717037806
+    }
+  ],
+  "wall_time_s": 76.73546814918518
+}

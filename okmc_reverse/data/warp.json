@@ -1,0 +1,9 @@
+{
+  "dT": 50.55555555555556,
+  "frac_hot": 0.9629629629629629,
+  "kind": "const",
+  "mean_dT": 50.55555555555556,
+  "n_pairs": 27,
+  "note": "single-population CD<->OKMC offset; CD is hot (over-counts re-trapping)",
+  "std_dT": 26.187830554205945
+}

@@ -1,0 +1,303 @@
+[load] /Users/panzheng/Desktop/ZhengPan/workspace/BUAA/RundongZhao/ideas/OKMC-reverse/artifacts/p7_gnn_dataset.npz
+  n_clusters=8477  n_examples=194971
+  cluster split train/val/test = [6782, 848, 847]
+
+[exp1] leave-one-cluster-out (train=all train clusters, early-stop on val)
+epoch   0  mse=1.34321  val_mae=0.36485  best=0.36485
+epoch   1  mse=0.15509  val_mae=0.24289  best=0.24289
+epoch   2  mse=0.05483  val_mae=0.12054  best=0.12054
+epoch   3  mse=0.02701  val_mae=0.11221  best=0.11221
+epoch   4  mse=0.01811  val_mae=0.09154  best=0.09154
+epoch   5  mse=0.01418  val_mae=0.07800  best=0.07800
+epoch   6  mse=0.01127  val_mae=0.06648  best=0.06648
+epoch   7  mse=0.00912  val_mae=0.05679  best=0.05679
+epoch   8  mse=0.00754  val_mae=0.05110  best=0.05110
+epoch   9  mse=0.00662  val_mae=0.04907  best=0.04907
+epoch  10  mse=0.00584  val_mae=0.05512  best=0.04907
+epoch  11  mse=0.00541  val_mae=0.05559  best=0.04907
+epoch  12  mse=0.00656  val_mae=0.05612  best=0.04907
+epoch  13  mse=0.00498  val_mae=0.04163  best=0.04163
+epoch  14  mse=0.00436  val_mae=0.05094  best=0.04163
+epoch  15  mse=0.00534  val_mae=0.05168  best=0.04163
+epoch  16  mse=0.00516  val_mae=0.04209  best=0.04163
+epoch  17  mse=0.00398  val_mae=0.04012  best=0.04012
+epoch  18  mse=0.00398  val_mae=0.05364  best=0.04012
+epoch  19  mse=0.00437  val_mae=0.04017  best=0.04012
+epoch  20  mse=0.00383  val_mae=0.04123  best=0.04012
+epoch  21  mse=0.00549  val_mae=0.04696  best=0.04012
+epoch  22  mse=0.00426  val_mae=0.04794  best=0.04012
+epoch  23  mse=0.00393  val_mae=0.04798  best=0.04012
+epoch  24  mse=0.00418  val_mae=0.04941  best=0.04012
+epoch  25  mse=0.00445  val_mae=0.04041  best=0.04012
+epoch  26  mse=0.00383  val_mae=0.04941  best=0.04012
+epoch  27  mse=0.00427  val_mae=0.05501  best=0.04012
+epoch  28  mse=0.00458  val_mae=0.04064  best=0.04012
+epoch  29  mse=0.00378  val_mae=0.04052  best=0.04012
+epoch  30  mse=0.00437  val_mae=0.04349  best=0.04012
+epoch  31  mse=0.00394  val_mae=0.04698  best=0.04012
+epoch  32  mse=0.00475  val_mae=0.03988  best=0.03988
+epoch  33  mse=0.00390  val_mae=0.03969  best=0.03969
+epoch  34  mse=0.00378  val_mae=0.03995  best=0.03969
+epoch  35  mse=0.00510  val_mae=0.04177  best=0.03969
+epoch  36  mse=0.00375  val_mae=0.04095  best=0.03969
+epoch  37  mse=0.00435  val_mae=0.03993  best=0.03969
+epoch  38  mse=0.00409  val_mae=0.04065  best=0.03969
+epoch  39  mse=0.00368  val_mae=0.04036  best=0.03969
+epoch  40  mse=0.00585  val_mae=0.04757  best=0.03969
+epoch  41  mse=0.00411  val_mae=0.04307  best=0.03969
+epoch  42  mse=0.00382  val_mae=0.04211  best=0.03969
+epoch  43  mse=0.00372  val_mae=0.03985  best=0.03969
+epoch  44  mse=0.00388  val_mae=0.04053  best=0.03969
+epoch  45  mse=0.00429  val_mae=0.03972  best=0.03969
+epoch  46  mse=0.00372  val_mae=0.04026  best=0.03969
+epoch  47  mse=0.00655  val_mae=0.04030  best=0.03969
+epoch  48  mse=0.00395  val_mae=0.04139  best=0.03969
+  best_epoch=33  stopped_epoch=48  best_val_mae=0.03969 eV
+  LOO TEST MAE = 0.04147 eV  (over 19481 test examples)
+  saved main model -> /Users/panzheng/Desktop/ZhengPan/workspace/BUAA/RundongZhao/ideas/OKMC-reverse/artifacts/p7_gnn_model.pt
+
+[exp2] size extrapolation (train n<=20, evaluate n=21..40)
+epoch   0  mse=2.80828  val_mae=0.70674  best=0.70674
+epoch   1  mse=0.72341  val_mae=0.55160  best=0.55160
+epoch   2  mse=0.26478  val_mae=0.30180  best=0.30180
+epoch   3  mse=0.13502  val_mae=0.26866  best=0.26866
+epoch   4  mse=0.11126  val_mae=0.26676  best=0.26676
+epoch   5  mse=0.09879  val_mae=0.24052  best=0.24052
+epoch   6  mse=0.09083  val_mae=0.23339  best=0.23339
+epoch   7  mse=0.08537  val_mae=0.22929  best=0.22929
+epoch   8  mse=0.07952  val_mae=0.22072  best=0.22072
+epoch   9  mse=0.07414  val_mae=0.21163  best=0.21163
+epoch  10  mse=0.06833  val_mae=0.20200  best=0.20200
+epoch  11  mse=0.06177  val_mae=0.19140  best=0.19140
+epoch  12  mse=0.05315  val_mae=0.17126  best=0.17126
+epoch  13  mse=0.04013  val_mae=0.15483  best=0.15483
+epoch  14  mse=0.03361  val_mae=0.14281  best=0.14281
+epoch  15  mse=0.03052  val_mae=0.13433  best=0.13433
+epoch  16  mse=0.02778  val_mae=0.12839  best=0.12839
+epoch  17  mse=0.02542  val_mae=0.12248  best=0.12248
+epoch  18  mse=0.02358  val_mae=0.11670  best=0.11670
+epoch  19  mse=0.02179  val_mae=0.11158  best=0.11158
+epoch  20  mse=0.02020  val_mae=0.10623  best=0.10623
+epoch  21  mse=0.01873  val_mae=0.10100  best=0.10100
+epoch  22  mse=0.01720  val_mae=0.09659  best=0.09659
+epoch  23  mse=0.01586  val_mae=0.09100  best=0.09100
+epoch  24  mse=0.01460  val_mae=0.08585  best=0.08585
+epoch  25  mse=0.01348  val_mae=0.08282  best=0.08282
+epoch  26  mse=0.01249  val_mae=0.07663  best=0.07663
+epoch  27  mse=0.01158  val_mae=0.07327  best=0.07327
+epoch  28  mse=0.01065  val_mae=0.06912  best=0.06912
+epoch  29  mse=0.00986  val_mae=0.06560  best=0.06560
+epoch  30  mse=0.00915  val_mae=0.06236  best=0.06236
+epoch  31  mse=0.00855  val_mae=0.05980  best=0.05980
+epoch  32  mse=0.00800  val_mae=0.05763  best=0.05763
+epoch  33  mse=0.00753  val_mae=0.05594  best=0.05594
+epoch  34  mse=0.00713  val_mae=0.05497  best=0.05497
+epoch  35  mse=0.00690  val_mae=0.05463  best=0.05463
+epoch  36  mse=0.00653  val_mae=0.05298  best=0.05298
+epoch  37  mse=0.00635  val_mae=0.05411  best=0.05298
+epoch  38  mse=0.00619  val_mae=0.05176  best=0.05176
+epoch  39  mse=0.00615  val_mae=0.05054  best=0.05054
+epoch  40  mse=0.00605  val_mae=0.04987  best=0.04987
+epoch  41  mse=0.00554  val_mae=0.04952  best=0.04952
+epoch  42  mse=0.00541  val_mae=0.05027  best=0.04952
+epoch  43  mse=0.00571  val_mae=0.05059  best=0.04952
+epoch  44  mse=0.00599  val_mae=0.06003  best=0.04952
+epoch  45  mse=0.00553  val_mae=0.04872  best=0.04872
+epoch  46  mse=0.00524  val_mae=0.04882  best=0.04872
+epoch  47  mse=0.00508  val_mae=0.04944  best=0.04872
+epoch  48  mse=0.00503  val_mae=0.05109  best=0.04872
+epoch  49  mse=0.00609  val_mae=0.05969  best=0.04872
+epoch  50  mse=0.00538  val_mae=0.05093  best=0.04872
+epoch  51  mse=0.00506  val_mae=0.04876  best=0.04872
+epoch  52  mse=0.00493  val_mae=0.04805  best=0.04805
+epoch  53  mse=0.00505  val_mae=0.05901  best=0.04805
+epoch  54  mse=0.00559  val_mae=0.05013  best=0.04805
+epoch  55  mse=0.00583  val_mae=0.04748  best=0.04748
+epoch  56  mse=0.00505  val_mae=0.04878  best=0.04748
+epoch  57  mse=0.00481  val_mae=0.04744  best=0.04744
+epoch  58  mse=0.00472  val_mae=0.04705  best=0.04705
+epoch  59  mse=0.00471  val_mae=0.04679  best=0.04679
+epoch  60  mse=0.00465  val_mae=0.05021  best=0.04679
+epoch  61  mse=0.00484  val_mae=0.04884  best=0.04679
+epoch  62  mse=0.00470  val_mae=0.04611  best=0.04611
+epoch  63  mse=0.00453  val_mae=0.04633  best=0.04611
+epoch  64  mse=0.00459  val_mae=0.04636  best=0.04611
+epoch  65  mse=0.00456  val_mae=0.04603  best=0.04603
+epoch  66  mse=0.00514  val_mae=0.05061  best=0.04603
+epoch  67  mse=0.00474  val_mae=0.05054  best=0.04603
+epoch  68  mse=0.00461  val_mae=0.04586  best=0.04586
+epoch  69  mse=0.00450  val_mae=0.04795  best=0.04586
+epoch  70  mse=0.00450  val_mae=0.04583  best=0.04583
+epoch  71  mse=0.00461  val_mae=0.04637  best=0.04583
+epoch  72  mse=0.00437  val_mae=0.04551  best=0.04551
+epoch  73  mse=0.00438  val_mae=0.04556  best=0.04551
+epoch  74  mse=0.00433  val_mae=0.04585  best=0.04551
+epoch  75  mse=0.00434  val_mae=0.04598  best=0.04551
+epoch  76  mse=0.00568  val_mae=0.04734  best=0.04551
+epoch  77  mse=0.00452  val_mae=0.04573  best=0.04551
+epoch  78  mse=0.00450  val_mae=0.04763  best=0.04551
+epoch  79  mse=0.00438  val_mae=0.04636  best=0.04551
+epoch  80  mse=0.00439  val_mae=0.04549  best=0.04549
+epoch  81  mse=0.00432  val_mae=0.04678  best=0.04549
+epoch  82  mse=0.00437  val_mae=0.04730  best=0.04549
+epoch  83  mse=0.00474  val_mae=0.05016  best=0.04549
+epoch  84  mse=0.00481  val_mae=0.05240  best=0.04549
+epoch  85  mse=0.00468  val_mae=0.04594  best=0.04549
+epoch  86  mse=0.00439  val_mae=0.05053  best=0.04549
+epoch  87  mse=0.00495  val_mae=0.04793  best=0.04549
+epoch  88  mse=0.00463  val_mae=0.04824  best=0.04549
+epoch  89  mse=0.00446  val_mae=0.04888  best=0.04549
+epoch  90  mse=0.00457  val_mae=0.04607  best=0.04549
+epoch  91  mse=0.00428  val_mae=0.04737  best=0.04549
+epoch  92  mse=0.00440  val_mae=0.04641  best=0.04549
+epoch  93  mse=0.00429  val_mae=0.04551  best=0.04549
+epoch  94  mse=0.00426  val_mae=0.04552  best=0.04549
+epoch  95  mse=0.00425  val_mae=0.04592  best=0.04549
+  best_epoch=80  best_val_mae=0.04549 eV
+  EXTRAP MAE (n=21..40) = 0.09779 eV  (over 121992 examples)
+    band 21-25: MAE = 0.06328 eV  (n_ex=29164)
+    band 26-30: MAE = 0.08306 eV  (n_ex=30314)
+    band 31-35: MAE = 0.10674 eV  (n_ex=31119)
+    band 36-40: MAE = 0.13519 eV  (n_ex=31395)
+  WORST large-n band MAE = 0.13519 eV
+
+[exp3] bottleneck ablation (full-H head vs 1-D bottleneck)
+epoch   0  mse=0.60837  val_mae=0.35883  best=0.35883
+epoch   1  mse=0.13987  val_mae=0.18155  best=0.18155
+epoch   2  mse=0.05259  val_mae=0.14310  best=0.14310
+epoch   3  mse=0.02626  val_mae=0.11816  best=0.11816
+epoch   4  mse=0.01894  val_mae=0.09631  best=0.09631
+epoch   5  mse=0.01471  val_mae=0.08305  best=0.08305
+epoch   6  mse=0.01175  val_mae=0.07207  best=0.07207
+epoch   7  mse=0.00979  val_mae=0.06698  best=0.06698
+epoch   8  mse=0.01037  val_mae=0.08298  best=0.06698
+epoch   9  mse=0.00728  val_mae=0.04671  best=0.04671
+epoch  10  mse=0.00544  val_mae=0.05707  best=0.04671
+epoch  11  mse=0.02708  val_mae=0.05284  best=0.04671
+epoch  12  mse=0.00848  val_mae=0.05171  best=0.04671
+epoch  13  mse=0.00472  val_mae=0.04491  best=0.04491
+epoch  14  mse=0.00424  val_mae=0.03799  best=0.03799
+epoch  15  mse=0.00386  val_mae=0.03924  best=0.03799
+epoch  16  mse=0.00376  val_mae=0.03769  best=0.03769
+epoch  17  mse=0.00359  val_mae=0.03740  best=0.03740
+epoch  18  mse=0.00351  val_mae=0.03721  best=0.03721
+epoch  19  mse=0.00343  val_mae=0.03693  best=0.03693
+epoch  20  mse=0.00335  val_mae=0.03711  best=0.03693
+epoch  21  mse=0.00343  val_mae=0.03644  best=0.03644
+epoch  22  mse=0.00355  val_mae=0.03770  best=0.03644
+epoch  23  mse=0.00372  val_mae=0.04134  best=0.03644
+epoch  24  mse=0.00494  val_mae=0.03598  best=0.03598
+epoch  25  mse=0.00389  val_mae=0.05175  best=0.03598
+epoch  26  mse=0.00353  val_mae=0.05326  best=0.03598
+epoch  27  mse=0.00342  val_mae=0.04363  best=0.03598
+epoch  28  mse=0.00398  val_mae=0.03994  best=0.03598
+epoch  29  mse=0.00285  val_mae=0.03338  best=0.03338
+epoch  30  mse=0.00743  val_mae=0.03542  best=0.03338
+epoch  31  mse=0.00331  val_mae=0.03264  best=0.03264
+epoch  32  mse=0.00266  val_mae=0.03269  best=0.03264
+epoch  33  mse=0.00256  val_mae=0.03176  best=0.03176
+epoch  34  mse=0.00247  val_mae=0.03089  best=0.03089
+epoch  35  mse=0.00487  val_mae=0.05839  best=0.03089
+epoch  36  mse=0.00341  val_mae=0.03020  best=0.03020
+epoch  37  mse=0.00244  val_mae=0.02927  best=0.02927
+epoch  38  mse=0.00216  val_mae=0.03158  best=0.02927
+epoch  39  mse=0.00399  val_mae=0.04002  best=0.02927
+epoch  40  mse=0.00258  val_mae=0.02972  best=0.02927
+epoch  41  mse=0.00232  val_mae=0.03239  best=0.02927
+epoch  42  mse=0.00217  val_mae=0.02953  best=0.02927
+epoch  43  mse=0.00616  val_mae=0.04006  best=0.02927
+epoch  44  mse=0.00250  val_mae=0.02958  best=0.02927
+epoch  45  mse=0.00194  val_mae=0.03058  best=0.02927
+epoch  46  mse=0.00198  val_mae=0.02803  best=0.02803
+epoch  47  mse=0.00188  val_mae=0.02848  best=0.02803
+epoch  48  mse=0.00179  val_mae=0.03697  best=0.02803
+epoch  49  mse=0.00426  val_mae=0.02767  best=0.02767
+epoch  50  mse=0.00212  val_mae=0.02582  best=0.02582
+epoch  51  mse=0.00157  val_mae=0.02490  best=0.02490
+epoch  52  mse=0.00213  val_mae=0.03347  best=0.02490
+epoch  53  mse=0.00165  val_mae=0.02432  best=0.02432
+epoch  54  mse=0.00482  val_mae=0.06161  best=0.02432
+epoch  55  mse=0.00232  val_mae=0.03016  best=0.02432
+epoch  56  mse=0.00151  val_mae=0.02292  best=0.02292
+epoch  57  mse=0.00130  val_mae=0.02382  best=0.02292
+epoch  58  mse=0.00143  val_mae=0.02312  best=0.02292
+epoch  59  mse=0.00271  val_mae=0.06000  best=0.02292
+epoch  60  mse=0.00197  val_mae=0.03154  best=0.02292
+epoch  61  mse=0.00150  val_mae=0.02514  best=0.02292
+epoch  62  mse=0.00135  val_mae=0.02613  best=0.02292
+epoch  63  mse=0.00234  val_mae=0.02663  best=0.02292
+epoch  64  mse=0.00156  val_mae=0.04196  best=0.02292
+epoch  65  mse=0.00143  val_mae=0.03599  best=0.02292
+epoch  66  mse=0.00269  val_mae=0.03371  best=0.02292
+epoch  67  mse=0.00160  val_mae=0.02826  best=0.02292
+epoch  68  mse=0.00116  val_mae=0.02330  best=0.02292
+epoch  69  mse=0.00188  val_mae=0.02204  best=0.02204
+epoch  70  mse=0.00138  val_mae=0.02167  best=0.02167
+epoch  71  mse=0.00249  val_mae=0.02542  best=0.02167
+epoch  72  mse=0.00166  val_mae=0.03358  best=0.02167
+epoch  73  mse=0.00120  val_mae=0.02697  best=0.02167
+epoch  74  mse=0.00115  val_mae=0.02330  best=0.02167
+epoch  75  mse=0.00151  val_mae=0.07408  best=0.02167
+epoch  76  mse=0.00338  val_mae=0.02707  best=0.02167
+epoch  77  mse=0.00119  val_mae=0.02277  best=0.02167
+epoch  78  mse=0.00104  val_mae=0.02075  best=0.02075
+epoch  79  mse=0.00113  val_mae=0.02087  best=0.02075
+epoch  80  mse=0.00130  val_mae=0.02578  best=0.02075
+epoch  81  mse=0.00133  val_mae=0.04894  best=0.02075
+epoch  82  mse=0.00165  val_mae=0.03222  best=0.02075
+epoch  83  mse=0.00136  val_mae=0.02072  best=0.02072
+epoch  84  mse=0.00106  val_mae=0.02105  best=0.02072
+epoch  85  mse=0.00270  val_mae=0.06371  best=0.02072
+epoch  86  mse=0.00220  val_mae=0.02345  best=0.02072
+epoch  87  mse=0.00100  val_mae=0.02022  best=0.02022
+epoch  88  mse=0.00090  val_mae=0.02268  best=0.02022
+epoch  89  mse=0.00094  val_mae=0.01988  best=0.01988
+epoch  90  mse=0.00199  val_mae=0.02768  best=0.01988
+epoch  91  mse=0.00101  val_mae=0.02171  best=0.01988
+epoch  92  mse=0.00099  val_mae=0.02613  best=0.01988
+epoch  93  mse=0.00155  val_mae=0.02496  best=0.01988
+epoch  94  mse=0.00093  val_mae=0.02153  best=0.01988
+epoch  95  mse=0.00253  val_mae=0.03572  best=0.01988
+epoch  96  mse=0.00134  val_mae=0.02010  best=0.01988
+epoch  97  mse=0.00115  val_mae=0.01972  best=0.01972
+epoch  98  mse=0.00084  val_mae=0.01988  best=0.01972
+epoch  99  mse=0.00093  val_mae=0.02969  best=0.01972
+epoch 100  mse=0.00113  val_mae=0.02867  best=0.01972
+epoch 101  mse=0.00131  val_mae=0.02031  best=0.01972
+epoch 102  mse=0.00194  val_mae=0.02870  best=0.01972
+epoch 103  mse=0.00091  val_mae=0.01934  best=0.01934
+epoch 104  mse=0.00162  val_mae=0.02107  best=0.01934
+epoch 105  mse=0.00082  val_mae=0.01942  best=0.01934
+epoch 106  mse=0.00116  val_mae=0.05358  best=0.01934
+epoch 107  mse=0.00171  val_mae=0.03333  best=0.01934
+epoch 108  mse=0.00126  val_mae=0.02032  best=0.01934
+epoch 109  mse=0.00097  val_mae=0.02322  best=0.01934
+epoch 110  mse=0.00094  val_mae=0.01891  best=0.01891
+epoch 111  mse=0.00078  val_mae=0.02133  best=0.01891
+epoch 112  mse=0.00229  val_mae=0.02015  best=0.01891
+epoch 113  mse=0.00100  val_mae=0.01917  best=0.01891
+epoch 114  mse=0.00085  val_mae=0.01865  best=0.01865
+epoch 115  mse=0.00085  val_mae=0.02266  best=0.01865
+epoch 116  mse=0.00141  val_mae=0.01881  best=0.01865
+epoch 117  mse=0.00093  val_mae=0.02601  best=0.01865
+epoch 118  mse=0.00084  val_mae=0.02020  best=0.01865
+epoch 119  mse=0.00144  val_mae=0.02322  best=0.01865
+  full-H TEST MAE   = 0.01892 eV
+  1-D bottleneck    = 0.04147 eV (from exp1)
+  bottleneck cost   = +0.02254 eV
+
+[save] metrics -> /Users/panzheng/Desktop/ZhengPan/workspace/BUAA/RundongZhao/ideas/OKMC-reverse/artifacts/p7_gnn_metrics.json
+
+=================== SUMMARY ===================
+LOO test MAE           : 0.04147 eV   (gate <=0.03)
+Extrap MAE (n21-40)    : 0.09779 eV   (gate <=0.05)
+Worst large-n band MAE : 0.13519 eV
+    band 21-25: 0.06328 eV
+    band 26-30: 0.08306 eV
+    band 31-35: 0.10674 eV
+    band 36-40: 0.13519 eV
+1-D bottleneck test MAE: 0.04147 eV
+Full-H head test MAE   : 0.01892 eV
+Bottleneck cost        : +0.02254 eV
+Wall time              : 2647.4 s
+===============================================

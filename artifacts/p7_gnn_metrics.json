@@ -1,0 +1,61 @@
+{
+  "config": {
+    "hidden": 64,
+    "n_layers": 3,
+    "max_epochs": 120,
+    "patience": 15,
+    "batch_size": 8192,
+    "lr": 0.003,
+    "seed": 0
+  },
+  "dataset": {
+    "n_clusters": 8477,
+    "n_examples": 194971,
+    "split_train_val_test": [
+      6782,
+      848,
+      847
+    ]
+  },
+  "leave_one_cluster_out": {
+    "test_mae_eV": 0.04146654136763064,
+    "best_val_mae_eV": 0.03969190642237663,
+    "best_epoch": 33,
+    "stopped_epoch": 48,
+    "n_test_examples": 19481
+  },
+  "size_extrapolation": {
+    "train_n_max": 20,
+    "extrap_mae_eV": 0.0977899134999471,
+    "worst_large_n_band_mae_eV": 0.13519343682811755,
+    "bands": {
+      "21-25": {
+        "mae_eV": 0.06327763631860181,
+        "n_examples": 29164
+      },
+      "26-30": {
+        "mae_eV": 0.0830631637397067,
+        "n_examples": 30314
+      },
+      "31-35": {
+        "mae_eV": 0.10674453559320672,
+        "n_examples": 31119
+      },
+      "36-40": {
+        "mae_eV": 0.13519343682811755,
+        "n_examples": 31395
+      }
+    },
+    "best_val_mae_eV": 0.04549169912934303,
+    "best_epoch": 80,
+    "n_extrap_examples": 121992
+  },
+  "bottleneck_ablation": {
+    "bottleneck_1d_test_mae_eV": 0.04146654136763064,
+    "full_h_test_mae_eV": 0.018923023827578593,
+    "bottleneck_cost_eV": 0.022543517540052044,
+    "full_h_best_val_mae_eV": 0.018649766221642494,
+    "full_h_best_epoch": 114
+  },
+  "wall_time_s": 2647.40247130394
+}

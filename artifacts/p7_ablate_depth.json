@@ -1,0 +1,63 @@
+{
+  "experiment": "p7_ablate_depth",
+  "description": "Message-passing depth (K) ablation testing the locality hypothesis for the local bond-count oracle. TEST MAE = leave-one-cluster-out (cluster split==2).",
+  "config": {
+    "dataset": "/Users/panzheng/Desktop/ZhengPan/workspace/BUAA/RundongZhao/ideas/OKMC-reverse/artifacts/p7_gnn_dataset.npz",
+    "subset_clusters": 2500,
+    "subset_examples": 57500,
+    "Ks": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "seed": 0,
+    "max_epochs": 300,
+    "patience": 30,
+    "batch_size": 8192,
+    "lr": 0.001,
+    "hidden": 64,
+    "split": {
+      "train_clusters": 1994,
+      "val_clusters": 255,
+      "test_clusters": 251
+    },
+    "n_test_examples": 5773
+  },
+  "test_mae_by_K": {
+    "0": 0.04542279615998268,
+    "1": 0.04459163174033165,
+    "2": 0.03637774661183357,
+    "3": 0.04334882274270058
+  },
+  "histories": {
+    "0": {
+      "best_val_mae": 0.038831207901239395,
+      "best_epoch": 297,
+      "stopped_epoch": 299
+    },
+    "1": {
+      "best_val_mae": 0.03887379541993141,
+      "best_epoch": 91,
+      "stopped_epoch": 121
+    },
+    "2": {
+      "best_val_mae": 0.03364662826061249,
+      "best_epoch": 294,
+      "stopped_epoch": 299
+    },
+    "3": {
+      "best_val_mae": 0.038743678480386734,
+      "best_epoch": 129,
+      "stopped_epoch": 159
+    }
+  },
+  "drops": {
+    "K0_to_K1": 0.0008311644196510315,
+    "K1_to_K2": 0.008213885128498077,
+    "K2_to_K3": -0.006971076130867004,
+    "early_gain_K0_to_K2": 0.009045049548149109,
+    "plateau_gain_K2_to_K3": 0.006971076130867004
+  },
+  "locality_confirmed": false
+}
