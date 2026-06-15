@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "Calibrated Bayesian inversion of H/D thermal-desorption spectra in tungsten: code and data"
+message: "If you use this software, please cite it."
+type: software
+authors:
+  - family-names: Pan
+    given-names: Zheng
+    affiliation: "Beihang University (BUAA)"
+repository-code: "https://github.com/ppatrick007/tds-inversion-tungsten"
+license: MIT
+keywords: [tungsten, hydrogen retention, thermal desorption spectroscopy, simulation-based inference]

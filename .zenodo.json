@@ -1,0 +1,13 @@
+{
+  "title": "Calibrated Bayesian inversion of H/D thermal-desorption spectra in tungsten: code and data",
+  "upload_type": "software",
+  "license": "MIT",
+  "description": "Forward cluster-dynamics solver, simulation-based-inference inverse engines (direct least-squares fit, rejection ABC, amortised neural posterior estimator), the DFT-calibrated geometric oracle and graph-neural-network pipeline, reproduction scripts, tests, and digitized TDS curves for the manuscript submitted to the Journal of Nuclear Materials.",
+  "creators": [
+    {"name": "Pan, Zheng", "affiliation": "Beihang University (BUAA)"}
+  ],
+  "keywords": ["tungsten", "hydrogen retention", "thermal desorption spectroscopy", "simulation-based inference", "graph neural network", "vacancy clusters"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/ppatrick007/tds-inversion-tungsten", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}
