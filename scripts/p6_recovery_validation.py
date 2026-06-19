@@ -241,10 +241,10 @@ def coverage_experiment(K=24, warp="auto", seed=0, n_bank=2000, accept_frac=0.1,
 # plotting
 # --------------------------------------------------------------------------------------------------
 def make_plot(rec, cov, path=PLOT):
-    fig = plt.figure(figsize=(15.0, 4.6))
+    from okmc_reverse.figstyle import three_panel
+    fig, ax1, ax2, ax3 = three_panel()
 
     # (1) E_low / E_high true-vs-inferred scatter
-    ax1 = fig.add_subplot(1, 3, 1)
     for name, t, i, c in (("E_low", rec["E_low_true"], rec["E_low_inf"], "C0"),
                           ("E_high", rec["E_high_true"], rec["E_high_inf"], "C3")):
         r2 = param_r2(t, i)
@@ -253,11 +253,10 @@ def make_plot(rec, cov, path=PLOT):
     hi = max(THETA_E_BOUNDS["E_low"][1], THETA_E_BOUNDS["E_high"][1])
     ax1.plot([lo, hi], [lo, hi], "k--", lw=1.0, label="ideal y=x")
     ax1.set_xlabel("true E (eV)"); ax1.set_ylabel("inferred E (eV)")
-    ax1.set_title(f"mode-energy recovery (MAP, M={len(rec['E_low_true'])})")
-    ax1.legend(fontsize=8)
+    ax1.set_title("Mode-energy recovery")
+    ax1.legend(fontsize=7)
 
     # (2) peak-temperature true-vs-inferred scatter
-    ax2 = fig.add_subplot(1, 3, 2)
     for name, t, i, c in (("low peak", rec["peak_lo_true"], rec["peak_lo_inf"], "C0"),
                           ("high peak", rec["peak_hi_true"], rec["peak_hi_inf"], "C3")):
         if len(t):
@@ -269,11 +268,10 @@ def make_plot(rec, cov, path=PLOT):
     ax2.plot([allt.min() - pad, allt.max() + pad], [allt.min() - pad, allt.max() + pad],
              "k--", lw=1.0, label="ideal y=x")
     ax2.set_xlabel("true peak T (K)"); ax2.set_ylabel("inferred peak T (K)")
-    ax2.set_title("peak-temperature recovery")
-    ax2.legend(fontsize=8)
+    ax2.set_title("Peak-T recovery")
+    ax2.legend(fontsize=7)
 
     # (3) coverage: empirical vs nominal with the ideal diagonal
-    ax3 = fig.add_subplot(1, 3, 3)
     nominal = cov["nominal"]; emp = cov["empirical"]
     for pj, pname in enumerate(cov["params"]):
         ax3.plot(nominal, emp[:, pj], "o-", label=f"{pname}")
@@ -281,12 +279,25 @@ def make_plot(rec, cov, path=PLOT):
     ax3.plot([0, 1], [0, 1], "k:", lw=1.0, label="ideal (calibrated)")
     ax3.set_xlim(0, 1); ax3.set_ylim(0, 1)
     ax3.set_xlabel("nominal credible level"); ax3.set_ylabel("empirical coverage")
-    ax3.set_title(f"posterior coverage (ABC, K={cov['K_used']})")
-    ax3.legend(fontsize=8)
+    ax3.set_title("Posterior coverage")
+    ax3.legend(fontsize=7)
 
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path)
     print(f"plot -> {path}")
+
+
+def replot_from_cache():
+    """Redraw from the cached recovery/coverage arrays (no MAP-fit/ABC recompute)."""
+    d = np.load(CACHE, allow_pickle=True)
+    rec = {"E_low_true": d["rec_E_low_true"], "E_low_inf": d["rec_E_low_inf"],
+           "E_high_true": d["rec_E_high_true"], "E_high_inf": d["rec_E_high_inf"],
+           "peak_lo_true": d["rec_peak_lo_true"], "peak_lo_inf": d["rec_peak_lo_inf"],
+           "peak_hi_true": d["rec_peak_hi_true"], "peak_hi_inf": d["rec_peak_hi_inf"]}
+    cov = {"nominal": d["cov_nominal"], "empirical": d["cov_empirical"],
+           "params": list(d["cov_params"]), "K_used": int(d["cov_K_used"])}
+    make_plot(rec, cov)
+    print("replotted recovery from cache")
 
 
 # --------------------------------------------------------------------------------------------------
@@ -362,4 +373,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--replot" in sys.argv:
+        replot_from_cache()
+    else:
+        main()

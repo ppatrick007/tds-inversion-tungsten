@@ -122,7 +122,9 @@ def main():
     print("  (PAS n_bar, NRA depth, TEM dist are synthetic illustrative inputs -- not measured.)")
 
     # --- figure: n-marginal TDS vs TDS+PAS vs TDS+PAS+NRA + the (n,m) candidate set shrinking ---
-    fig = plt.figure(figsize=(13.5, 4.8))
+    from okmc_reverse.figstyle import apply_paper_style, COL2
+    apply_paper_style()
+    fig = plt.figure(figsize=COL2)
 
     ax1 = fig.add_subplot(1, 2, 1)
     for s, c, lab in [(s_tds, "0.6", f"TDS only (ci width {s_tds['width']:.0f})"),
@@ -130,29 +132,24 @@ def main():
                       (s_pasnra, "C3", f"TDS+PAS+NRA (ci width {s_pasnra['width']:.0f})")]:
         ax1.plot(s["nv"], s["p"], "-o", color=c, ms=3.5, lw=1.8, label=lab)
     ax1.axvline(PAS_NBAR, ls=":", c="k", lw=1.0)
-    ax1.text(PAS_NBAR, ax1.get_ylim()[1] * 0.96, " Synthetic PAS\n n_bar=6+-2", fontsize=7,
-             va="top", ha="left")
+    ax1.text(PAS_NBAR, ax1.get_ylim()[1] * 0.96, " PAS prior\n n=6±2", fontsize=6,
+             va="top", ha="left", color="0.3")
     ax1.set_xlabel("vacancy size n  (Vac_nH_m)")
     ax1.set_ylabel("posterior P(n)")
-    ax1.set_title("vacancy-size posterior collapses\nas complementary data is added")
-    ax1.legend(fontsize=8)
-    ax1.text(0.98, 0.60,
-             "TDS posterior = real (Ma Fig.10b).\nPAS / NRA values = synthetic\nillustrative "
-             "inputs, not measured.",
-             transform=ax1.transAxes, fontsize=6.8, va="top", ha="right",
-             bbox=dict(boxstyle="round", fc="0.96", ec="0.7"))
+    ax1.set_title("Vacancy-size posterior")
+    ax1.legend(fontsize=6.5)
 
     ax2 = fig.add_subplot(1, 2, 2)
     stages = ["TDS\nonly", "TDS+PAS", "TDS+PAS\n+NRA"]
     nsets = [s_tds["nset"], s_pas["nset"], s_pasnra["nset"]]
     bars = ax2.bar(stages, nsets, color=["0.6", "C0", "C3"], alpha=0.85)
     for b, v in zip(bars, nsets):
-        ax2.text(b.get_x() + b.get_width() / 2, v + 0.5, str(v), ha="center", fontsize=10)
-    ax2.set_ylabel("# candidate (n,m) cells (>0.1% mass)")
-    ax2.set_title("energy->config degeneracy collapses\n(candidate (n,m) set shrinks)")
-    ax2.text(0.5, -0.22,
-             "Synthetic / illustrative complementary inputs (PAS/NRA), real TDS posterior.",
-             transform=ax2.transAxes, fontsize=7, ha="center", color="0.3")
+        ax2.text(b.get_x() + b.get_width() / 2, v + 0.5, str(v), ha="center", fontsize=8)
+    ax2.set_ylabel("# candidate (n,m) cells")
+    ax2.set_title("Candidate (n,m) set shrinks")
+    ax2.text(0.5, -0.28,
+             "PAS/NRA inputs illustrative; TDS posterior from measured data.",
+             transform=ax2.transAxes, fontsize=6, ha="center", color="0.4")
 
     fig.tight_layout()
     out = "artifacts/p6_degeneracy_breaking.png"

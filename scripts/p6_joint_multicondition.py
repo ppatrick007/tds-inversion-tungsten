@@ -126,20 +126,18 @@ def main():
           f"({'monotone-ish decrease' if trend['spearman'] < 0 else 'Not decreasing -- null'})")
 
     # --- plots ----------------------------------------------------------------------------------
-    fig = plt.figure(figsize=(15.5, 4.6))
+    from okmc_reverse.figstyle import three_panel
+    fig, ax1, ax2, ax3 = three_panel()
     colors = plt.cm.viridis(np.linspace(0, 0.85, len(conds)))
 
-    ax1 = fig.add_subplot(1, 3, 1)
     for i, (c, col) in enumerate(zip(res["conditions"], colors)):
         ax1.plot(res["centers"], res["obs"][i], color=col, lw=1.6, alpha=0.5)
         ax1.plot(res["centers"], res["curves"][i], color=col, lw=2.2, ls="--",
                  label=f"{int(c)} K (R2={res['active_r2'][i]:.2f})")
     ax1.set_xlabel("T (K)"); ax1.set_ylabel("normalised rate")
-    ax1.set_title("Real Ma Fig.10(a-d) (solid) + joint fit (dashed)\n"
-                  "Shared energies, per-condition populations")
-    ax1.legend(fontsize=7, title="pre-damage T")
+    ax1.set_title("Curves + joint fit")
+    ax1.legend(fontsize=6.5, title="pre-damage T")
 
-    ax2 = fig.add_subplot(1, 3, 2)
     x = np.arange(len(conds))
     # independent single-curve energies (scatter) vs the shared joint estimate (band)
     ax2.plot(x, indep_low, "o", color="C0", label="E_low (independent)")
@@ -150,24 +148,20 @@ def main():
     ax2.axhspan(res["E_high_ci"][0], res["E_high_ci"][1], color="C3", alpha=0.15)
     ax2.set_xticks(x); ax2.set_xticklabels([f"{c}" for c in conds])
     ax2.set_xlabel("pre-damage temperature (K)"); ax2.set_ylabel("de-trapping energy (eV)")
-    ax2.set_title("Joint shared energy (band = ci) vs\n4 independent single-curve fits "
-                  "(sharing tightens)")
-    ax2.legend(fontsize=7)
+    ax2.set_title("Joint vs independent")
+    ax2.legend(fontsize=6, loc="center", framealpha=0.9)   # empty band between the two modes
 
-    ax3 = fig.add_subplot(1, 3, 3)
     ax3.plot(conds, trend["low_weight_frac"], "o-", color="C0", lw=2.0,
-             label="low-mode (monovacancy) fraction")
+             label="low (monovac.)")
     ax3.plot(conds, 1.0 - trend["low_weight_frac"], "s--", color="C3", lw=1.6,
-             label="high-mode (cluster) fraction")
+             label="high (cluster)")
     ax3.set_xlabel("pre-damage temperature (K)")
-    ax3.set_ylabel("mode weight fraction (low/(low+high))")
-    ax3.set_title(f"population trend vs pre-damage T\n"
-                  f"(low-mode rho={trend['spearman']:+.2f}; "
-                  f"{'anneal picture' if trend['spearman'] < 0 else ' null'})")
-    ax3.set_ylim(0, 1); ax3.legend(fontsize=8)
+    ax3.set_ylabel("mode weight fraction")
+    ax3.set_title("Population trend")
+    ax3.set_ylim(0, 1); ax3.legend(fontsize=7)
 
     fig.tight_layout()
-    fig.savefig("artifacts/p6_joint_multicondition.png", dpi=130)
+    fig.savefig("artifacts/p6_joint_multicondition.png")
     print("\nplot -> artifacts/p6_joint_multicondition.png")
 
     np.savez("artifacts/p6_joint_multicondition.npz",

@@ -59,6 +59,7 @@ from okmc_reverse.config.energy_spectrum import (
 )
 from okmc_reverse.forward import physics
 from okmc_reverse.inference.npe import train_npe, posterior_samples, preprocess_x
+from okmc_reverse.figstyle import apply_paper_style, three_panel, COL2
 
 # --- digitized Fig. 10b experimental curve (T[K], rate[x10^17 D/s/m^2]); same as P5 -----------
 Tk = np.array([450, 480, 510, 540, 570, 590, 610, 640, 670, 695, 720, 750, 775, 800, 840, 880,
@@ -431,25 +432,23 @@ def plot_config_posterior(abc, tol=0.03, path="artifacts/p6_config_posterior.png
     from okmc_reverse.inference.config_posterior import theta_E_samples_to_config_posterior
     res = theta_E_samples_to_config_posterior(abc, tol=tol)
 
-    fig = plt.figure(figsize=(11.0, 4.6))
+    apply_paper_style()
+    fig = plt.figure(figsize=COL2)
 
     # (left) the marginal posterior over vacancy size n, with mean +/- 90% ci -------------------
     ax1 = fig.add_subplot(1, 2, 1)
     nv, pm = res["n_values"], res["n_marginal"]
-    ax1.bar(nv, pm, width=0.8, color="C0", alpha=0.75, label="P(n) (degeneracy-spread)")
-    ax1.axvline(res["n_mean"], ls="-", c="C3", lw=2.0,
-                label=f"mean n = {res['n_mean']:.1f}")
+    ax1.bar(nv, pm, width=0.8, color="C0", alpha=0.75, label="P(n)")
+    ax1.axvline(res["n_mean"], ls="-", c="C3", lw=1.8,
+                label=f"mean {res['n_mean']:.1f}")
     ax1.axvspan(res["n_lo"], res["n_hi"], color="C3", alpha=0.12,
-                label=f"90% CI [{res['n_lo']:.0f}, {res['n_hi']:.0f}]")
+                label=f"90% CI [{res['n_lo']:.0f},{res['n_hi']:.0f}]")
+    ax1.set_ylim(top=pm.max() * 1.28)          # headroom for the legend strip
     ax1.set_xlabel("vacancy size n  (Vac_nH_m)")
-    ax1.set_ylabel("posterior probability P(n)")
-    ax1.set_title("inferred vacancy-size posterior\n(broad because energy->config is many-to-one)")
-    ax1.legend(fontsize=8)
-    ax1.text(0.02, 0.98,
-             "breadth = irreducible degeneracy,\nnot noise: the curve fixes the energy +\n"
-             "total conc, not which (n,m) carries it",
-             transform=ax1.transAxes, fontsize=7.0, va="top", ha="left",
-             bbox=dict(boxstyle="round", fc="0.95", ec="0.7"))
+    ax1.set_ylabel("posterior P(n)")
+    ax1.set_title("Inferred vacancy-size posterior")
+    ax1.legend(fontsize=6.5, loc="upper center", ncol=3, columnspacing=0.8,
+               handletextpad=0.4, borderaxespad=0.2)
 
     # (right) per-mode candidate cells in (energy, n): the many-to-one map, weighted -------------
     ax2 = fig.add_subplot(1, 2, 2)
@@ -467,12 +466,11 @@ def plot_config_posterior(abc, tol=0.03, path="artifacts/p6_config_posterior.png
                     label=f"{labels[mi % len(labels)]} ({len(cands)} cells)")
     ax2.set_xlabel("detrap_energy(n,m) (eV)")
     ax2.set_ylabel("vacancy size n")
-    ax2.set_title(f"each energy mode -> many (n,m) cells\n(uniform-spread, tol {tol:.2f} eV;"
-                  " marker size ~ weight)")
-    ax2.legend(fontsize=8, loc="upper left")
+    ax2.set_title("Candidate (n,m) cells per mode")
+    ax2.legend(fontsize=6.5, loc="upper left")
 
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path)
     print(f"config-posterior plot -> {path}")
     print(f"  vacancy-size posterior: mean n = {res['n_mean']:.1f}, 90% CI "
           f"[{res['n_lo']:.0f}, {res['n_hi']:.0f}], over {len(res['n_values'])} sizes "
@@ -480,6 +478,73 @@ def plot_config_posterior(abc, tol=0.03, path="artifacts/p6_config_posterior.png
           f"E_high -> {len(res['per_mode_candidates'][1])} cells). Set-valued: the energy + "
           "total conc are identifiable, the (n,m) cell is not.")
     return res
+
+
+def _plot_main_figure(abc, curve_star, obs_n, r2_star, valley_star, real_valley,
+                      summ, deg_by_mode, warp, path="artifacts/p6_energy_inverse.png"):
+    """The 3-panel headline figure: (1) fit vs real, (2) energy spectrum, (3) degeneracy."""
+    fig, ax1, ax2, ax3 = three_panel()
+
+    for s in abc[np.random.default_rng(2).choice(len(abc), min(40, len(abc)), replace=False)]:
+        c = _forward_norm(s, warp)
+        if c.max() > 0:
+            ax1.plot(CENTERS, c, color="C0", alpha=0.15)
+    ax1.plot(CENTERS, curve_star, color="C1", lw=2.4, label=f"direct fit (R2={r2_star:.2f})")
+    ax1.plot(CENTERS, obs_n, "k-", lw=2.2, label="measured")
+    ax1.axvline(REAL_LOW, ls=":", c="gray"); ax1.axvline(REAL_HIGH, ls=":", c="gray")
+    ax1.set_xlabel("T (K)"); ax1.set_ylabel("normalised rate")
+    ax1.set_title("Spectrum and fit")
+    ax1.legend(fontsize=6.5)
+
+    e = np.linspace(1.40, 2.40, 200)
+    specs = np.zeros((len(abc), e.size))
+    for k, s in enumerate(abc):
+        d = dict(zip(THETA_E_NAMES, s))
+        for kE, kw, kc in _MODE_KEYS:        # sum the K=2 Gaussian energy modes
+            specs[k] += 10 ** d[kc] * np.exp(-0.5 * ((e - d[kE]) / max(d[kw], 1e-3)) ** 2)
+    spec_med = np.median(specs, 0)
+    ax2.fill_between(e, np.quantile(specs, 0.05, 0), np.quantile(specs, 0.95, 0),
+                     color="C1", alpha=0.25, label="90% ABC band")
+    ax2.plot(e, spec_med, color="C1", lw=2.0, label="ABC median")
+    ax2.set_ylim(top=ax2.get_ylim()[1] * 1.34)     # headroom for mode labels + legend
+    for mode in summ:
+        ax2.axvspan(mode["E_lo"], mode["E_hi"], color="C3", alpha=0.08)
+        ax2.axvline(mode["E_med"], ls="--", c="C3", lw=1.0)
+        ax2.text(mode["E_med"], ax2.get_ylim()[1] * 0.80, f"{mode['name']}\n{mode['E_med']:.2f}",
+                 fontsize=6, ha="center", va="top", color="C3")
+    ax2.set_xlabel("de-trapping energy E (eV)"); ax2.set_ylabel("inferred conc. (a.u.)")
+    ax2.set_title("Energy spectrum")
+    ax2.legend(fontsize=6.5, loc="upper right")
+
+    colors = ["C0", "C3"]
+    for mi, (mode, cands) in enumerate(zip(summ, deg_by_mode)):
+        ax3.scatter([_e for (_n, _m, _e) in cands], [n for (n, _m, _e) in cands],
+                    s=22, color=colors[mi % len(colors)], alpha=0.8,
+                    label=f"{mode['name']} ({len(cands)} cells)")
+        ax3.axvline(mode["E_med"], ls="--", c=colors[mi % len(colors)], lw=0.9)
+    ax3.set_xlabel("detrap_energy(n,m) (eV)"); ax3.set_ylabel("vacancy size n")
+    ax3.set_title("Config degeneracy")
+    ax3.legend(fontsize=6.5, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(path)
+    print(f"plot -> {path}")
+
+
+def replot_from_cache():
+    """Fast styling iteration: redraw both figures from the cached fit (no ABC/NPE recompute)."""
+    import json as _json
+    from okmc_reverse.config.energy_spectrum import build_prior_E  # noqa: F401 (parity w/ main imports)
+    d = np.load(CACHE, allow_pickle=False)
+    abc = d["abc"]
+    warp = _json.loads(str(d["warp_json"]))
+    summ = posterior_mode_summary(abc, cred=0.9)
+    deg_by_mode = [degenerate_configs(m["E_med"], tol=0.03) for m in summ]
+    plot_config_posterior(abc, tol=0.03)
+    _plot_main_figure(abc, curve_star=d["curve_star"], obs_n=d["obs_n"],
+                      r2_star=float(d["r2_star"]), valley_star=float(d["valley_star"]),
+                      real_valley=float(d["real_valley"]), summ=summ,
+                      deg_by_mode=deg_by_mode, warp=warp)
+    print("replotted both figures from cache")
 
 
 def main():
@@ -579,55 +644,7 @@ def main():
     print(f"\ncached fit -> {CACHE}")
 
     # --- plot: (1) direct fit + ABC band vs real, (2) energy spectrum + UQ, (3) degeneracy --
-    fig = plt.figure(figsize=(15.5, 4.6))
-
-    ax1 = fig.add_subplot(1, 3, 1)
-    abc_curves = []
-    for s in abc[np.random.default_rng(2).choice(len(abc), min(40, len(abc)), replace=False)]:
-        c = _forward_norm(s, warp)
-        if c.max() > 0:
-            abc_curves.append(c); ax1.plot(CENTERS, c, color="C0", alpha=0.15)
-    ax1.plot(CENTERS, curve_star, color="C1", lw=2.4, label=f"direct fit (R2={r2_star:.2f})")
-    ax1.plot(CENTERS, obs_n, "k-", lw=2.2, label="real (Fig.10b)")
-    ax1.axvline(REAL_LOW, ls=":", c="gray"); ax1.axvline(REAL_HIGH, ls=":", c="gray")
-    ax1.set_xlabel("T (K)"); ax1.set_ylabel("normalised rate")
-    ax1.set_title(f"direct fit + ABC band vs real\nactive-R2 {r2_star:.2f}, valley/peak "
-                  f"{valley_star:.2f} (real {real_valley:.2f})")
-    ax1.legend(fontsize=8)
-
-    ax2 = fig.add_subplot(1, 3, 2)
-    e = np.linspace(1.40, 2.40, 200)
-    specs = np.zeros((len(abc), e.size))
-    for k, s in enumerate(abc):
-        d = dict(zip(THETA_E_NAMES, s))
-        for kE, kw, kc in _MODE_KEYS:        # sum the K=2 Gaussian energy modes
-            specs[k] += 10 ** d[kc] * np.exp(-0.5 * ((e - d[kE]) / max(d[kw], 1e-3)) ** 2)
-    spec_med = np.median(specs, 0)
-    ax2.fill_between(e, np.quantile(specs, 0.05, 0), np.quantile(specs, 0.95, 0),
-                     color="C1", alpha=0.25, label="90% ABC band")
-    ax2.plot(e, spec_med, color="C1", lw=2.0, label="ABC median")
-    for mode in summ:
-        ax2.axvspan(mode["E_lo"], mode["E_hi"], color="C3", alpha=0.08)
-        ax2.axvline(mode["E_med"], ls="--", c="C3", lw=1.0)
-        ax2.text(mode["E_med"], ax2.get_ylim()[1] * 0.92, f"{mode['name']}\n{mode['E_med']:.2f}",
-                 fontsize=7, ha="center", color="C3")
-    ax2.set_xlabel("de-trapping energy E (eV)"); ax2.set_ylabel("inferred concentration (a.u.)")
-    ax2.set_title("inferred de-trapping-energy spectrum\n(K=2 modes, ABC UQ)")
-    ax2.legend(fontsize=7)
-
-    ax3 = fig.add_subplot(1, 3, 3)
-    colors = ["C0", "C3"]
-    for mi, (mode, cands) in enumerate(zip(summ, deg_by_mode)):
-        ax3.scatter([_e for (_n, _m, _e) in cands], [n for (n, _m, _e) in cands],
-                    s=22, color=colors[mi % len(colors)], alpha=0.8,
-                    label=f"{mode['name']} ({len(cands)} cells)")
-        ax3.axvline(mode["E_med"], ls="--", c=colors[mi % len(colors)], lw=0.9)
-    ax3.set_xlabel("detrap_energy(n,m) (eV)"); ax3.set_ylabel("vacancy size n")
-    ax3.set_title("energy -> Vac_nH_m is many-to-one\n(each mode -> many candidate cells; tol 0.03 eV)")
-    ax3.legend(fontsize=7, loc="upper left")
-    fig.tight_layout()
-    fig.savefig("artifacts/p6_energy_inverse.png", dpi=130)
-    print("plot -> artifacts/p6_energy_inverse.png")
+    _plot_main_figure(abc, curve_star, obs_n, r2_star, valley_star, real_valley, summ, deg_by_mode, warp)
 
     print("\nVerdict:")
     if payoff_ok:
@@ -651,4 +668,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--replot" in sys.argv:
+        replot_from_cache()          # redraw figures from cache, skip the ABC/NPE recompute
+    else:
+        main()

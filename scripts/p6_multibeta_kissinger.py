@@ -110,10 +110,10 @@ def main():
     print("  the energy->config (n,m) degeneracy (a tighter energy still maps to many cells -- C).")
 
     # --- Plot: (left) Kissinger line, (right) single-vs-multi ci widths ------------------------
-    fig = plt.figure(figsize=(13.5, 4.8))
+    from okmc_reverse.figstyle import three_panel
+    fig, ax1, ax2, ax3 = three_panel()
 
     # (left) Kissinger line for the KISS_E_IN single mode
-    ax1 = fig.add_subplot(1, 3, 1)
     Tp = np.array(kiss["peak_T"], float)
     bks = np.array(kiss["betas_kmin"], float) / 60.0
     x = 1.0 / Tp
@@ -123,14 +123,13 @@ def main():
     ax1.plot(xx, kiss["slope"] * xx + kiss["intercept"], "-", color="C3",
              label=f"fit: E={kiss['E_recovered']:.3f} eV\n(input {KISS_E_IN:.2f}, R2={kiss['r2']:.4f})")
     for xi, yi, bk in zip(x, y, kiss["betas_kmin"]):
-        ax1.annotate(f"{bk:.0f}", (xi, yi), fontsize=7, xytext=(4, 4),
+        ax1.annotate(f"{bk:.0f}", (xi, yi), fontsize=6, xytext=(4, 4),
                      textcoords="offset points")
     ax1.set_xlabel(r"$1/T_p$ (1/K)"); ax1.set_ylabel(r"$\ln(\beta / T_p^2)$")
-    ax1.set_title("Kissinger check (synthetic single mode)\nslope $-E/k_B$ recovers input energy")
-    ax1.legend(fontsize=7)
+    ax1.set_title("Kissinger (synthetic)")
+    ax1.legend(fontsize=6.5)
 
     # (middle) the synthetic two-mode curves at each beta (the data the tightening uses)
-    ax2 = fig.add_subplot(1, 3, 2)
     th = np.array([THETA_TRUE[n] for n in THETA_E_NAMES])
     cols = plt.cm.viridis(np.linspace(0.1, 0.85, len(BETAS_KMIN)))
     for bk, col in zip(BETAS_KMIN, cols):
@@ -138,11 +137,10 @@ def main():
                  label=f"{bk:.0f} K/min")
     ax2.set_xlim(450, 950)
     ax2.set_xlabel("T (K)"); ax2.set_ylabel("normalised rate")
-    ax2.set_title("Synthetic two-mode curves vs beta\n(E_low 1.60 / E_high 2.00 eV; peaks shift)")
-    ax2.legend(fontsize=7, title="heating rate")
+    ax2.set_title("Curves vs rate")
+    ax2.legend(fontsize=6.5, title="heating rate")
 
     # (right) single vs multi ci widths (Fisher bars + ABC overlay)
-    ax3 = fig.add_subplot(1, 3, 3)
     labels = ["E_low", "E_high"]
     xpos = np.arange(len(labels))
     w = 0.35
@@ -150,16 +148,17 @@ def main():
     m_fish = [fish["multi"][p] for p in labels]
     ax3.bar(xpos - w / 2, s_fish, w, color="C7", label="single beta (3 K/min)")
     ax3.bar(xpos + w / 2, m_fish, w, color="C0", label=f"multi beta {list(BETAS_KMIN)}")
+    ax3.set_ylim(top=max(s_fish + m_fish) * 1.45)          # headroom for labels + legend
     for xi, p in zip(xpos, labels):
-        ax3.text(xi, max(s_fish[int(xi)], m_fish[int(xi)]) * 1.02,
-                 f"x{fish['ratio'][p]:.2f}", ha="center", fontsize=8, color="C3")
+        ax3.text(xi, max(s_fish[int(xi)], m_fish[int(xi)]) * 1.03,
+                 f"x{fish['ratio'][p]:.2f}", ha="center", fontsize=6.5, color="C3")
     ax3.set_xticks(xpos); ax3.set_xticklabels(labels)
-    ax3.set_ylabel("Gauss-Newton (Fisher) 90% ci width (eV)")
-    ax3.set_title("multi-beta tightens the energies\n(Fisher ci; ABC corroborates -- see report)")
-    ax3.legend(fontsize=8)
+    ax3.set_ylabel("Fisher 90% ci width (eV)")
+    ax3.set_title("ci shrinkage")
+    ax3.legend(fontsize=6.5, loc="upper center")
 
     fig.tight_layout()
-    fig.savefig("artifacts/p6_multibeta_kissinger.png", dpi=130)
+    fig.savefig("artifacts/p6_multibeta_kissinger.png")
     print("\nplot -> artifacts/p6_multibeta_kissinger.png")
 
     np.savez("artifacts/p6_multibeta_kissinger.npz",

@@ -27,6 +27,7 @@ Outputs: artifacts/p7_probe_z.json and artifacts/p7_probe_z.png .
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -47,12 +48,14 @@ from okmc_reverse.gnn.train import (
     labels_for,
     pack_all_clusters,
 )
+from okmc_reverse.figstyle import apply_paper_style, GRID32
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "artifacts" / "p7_gnn_dataset.npz"
 MODEL_PT = ROOT / "artifacts" / "p7_gnn_model.pt"
 OUT_JSON = ROOT / "artifacts" / "p7_probe_z.json"
 OUT_PNG = ROOT / "artifacts" / "p7_probe_z.png"
+PLOTDATA = ROOT / "artifacts" / "p7_probe_z_plotdata.npz"   # cache for fast --replot
 
 
 # --------------------------------------------------------------------------- #
@@ -318,6 +321,75 @@ def _train_bottleneck_k(sub: dict, k: int, *, max_epochs: int = 120, seed: int =
 # --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
+def _make_figure(pd):
+    """Build the 6-panel diagnostic figure (3 rows x 2 cols) from cached inputs ``pd``."""
+    apply_paper_style()
+    feat_names = [str(s) for s in pd["feat_names"]]
+    corr_zn = abs(float(pd["corr_zn_pearson"]))
+    fig, axes = plt.subplots(3, 2, figsize=GRID32)
+
+    ax = axes[0, 0]
+    ax.scatter(pd["n"], pd["z"], s=4, alpha=0.25, color="#1f77b4")
+    ax.set_xlabel("cluster size n"); ax.set_ylabel("bottleneck z")
+    ax.set_title(f"z vs n  (r={float(pd['corr_zn_pearson']):.2f})")
+
+    ax = axes[0, 1]
+    ax.scatter(pd["mmax"], pd["z"], s=4, alpha=0.25, color="#ff7f0e")
+    ax.set_xlabel("m_max (spectrum length M)"); ax.set_ylabel("bottleneck z")
+    ax.set_title(f"z vs spectrum length  (r={float(pd['corr_zmmax_pearson']):.2f})")
+
+    ax = axes[1, 0]
+    xpos = np.arange(len(feat_names))
+    ax.bar(xpos - 0.2, pd["feat_pear"], width=0.4, label="|Pearson|", color="#2ca02c")
+    ax.bar(xpos + 0.2, pd["feat_spear"], width=0.4, label="|Spearman|", color="#9467bd")
+    ax.axhline(corr_zn, color="k", ls="--", lw=1, label=f"|corr(z,n)|={corr_zn:.2f}")
+    ax.set_xticks(xpos); ax.set_xticklabels(feat_names, rotation=25, ha="right", fontsize=7)
+    ax.set_ylabel("|corr| with z"); ax.set_title("z vs geometry features")
+    ax.legend(fontsize=6)
+
+    ax = axes[1, 1]
+    imp = list(pd["feat_imp"])
+    order = np.argsort(imp)[::-1]
+    ax.bar(np.arange(len(feat_names)), [imp[i] for i in order], color="#d62728")
+    ax.set_xticks(np.arange(len(feat_names)))
+    ax.set_xticklabels([feat_names[i] for i in order], rotation=25, ha="right", fontsize=7)
+    ax.set_ylabel(r"drop-one-out $R^2$ loss")
+    ax.set_title(f"Feature importance  (top: {str(pd['dominant_feature'])})")
+
+    ax = axes[2, 0]
+    labels = ["n|z", "n|5f", "z|5f", "z|n"]
+    vals = [float(pd["r2_n_from_z"]), float(pd["r2_n_from_feats"]),
+            float(pd["r2_z_from_feats"]), float(pd["r2_z_from_n"])]
+    ax.bar(labels, vals, color=["#1f77b4", "#8c564b", "#e377c2", "#7f7f7f"])
+    for i, v in enumerate(vals):
+        ax.text(i, v + 0.01, f"{v:.2f}", ha="center", fontsize=7)
+    ax.set_ylim(0, 1.12); ax.set_ylabel(r"linear-probe $R^2$")
+    ax.set_xticklabels(labels, fontsize=8)
+    ax.set_title("Linear probes")
+
+    ax = axes[2, 1]
+    ks = [int(k) for k in pd["ks"]]; maes = [float(v) for v in pd["maes"]]
+    ax.plot(ks, maes, "o-", color="#17becf")
+    for k, mv in zip(ks, maes):
+        ax.text(k, mv, f"  {mv:.3f}", va="center", fontsize=7)
+    ax.set_xticks(ks); ax.set_xlabel("geometry-bottleneck dim")
+    ax.set_ylabel("LOCO test MAE (eV)")
+    ax.set_title("Accuracy vs bottleneck dim")
+
+    fig.suptitle("What the geometry bottleneck encodes", fontsize=10)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig.savefig(str(OUT_PNG))
+    plt.close(fig)
+    print(f"plot -> {OUT_PNG}")
+
+
+def replot_from_cache():
+    """Redraw the figure from the cached plot inputs (skips the bottleneck retraining)."""
+    d = np.load(str(PLOTDATA), allow_pickle=False)
+    _make_figure({k: d[k] for k in d.files})
+    print("replotted probe_z from cache")
+
+
 def main():
     ds = T.load_dataset(str(DATASET))
     feat_names = list(ds["feature_names"])
@@ -399,64 +471,24 @@ def main():
     }
     OUT_JSON.write_text(json.dumps(out, indent=2))
 
-    # ---- figure ----
-    fig, axes = plt.subplots(2, 3, figsize=(15, 9))
-
-    ax = axes[0, 0]
-    ax.scatter(n, z, s=4, alpha=0.25, color="#1f77b4")
-    ax.set_xlabel("cluster size n"); ax.set_ylabel("bottleneck z")
-    ax.set_title(f"z vs n  (Pearson r={corr_z_n['pearson']:.3f}, "
-                 f"probe R^2(n|z)={r2_n_from_z:.3f})")
-
-    ax = axes[0, 1]
-    ax.scatter(mmax, z, s=4, alpha=0.25, color="#ff7f0e")
-    ax.set_xlabel("m_max (spectrum length M)"); ax.set_ylabel("bottleneck z")
-    ax.set_title(f"z vs m_max  (Pearson r={corr_z_mmax['pearson']:.3f})")
-
-    ax = axes[0, 2]
-    pear = [abs(corr_z_feats[fn]["pearson"]) for fn in feat_names]
-    spear = [abs(corr_z_feats[fn]["spearman"]) for fn in feat_names]
-    xpos = np.arange(len(feat_names))
-    ax.bar(xpos - 0.2, pear, width=0.4, label="|Pearson|", color="#2ca02c")
-    ax.bar(xpos + 0.2, spear, width=0.4, label="|Spearman|", color="#9467bd")
-    ax.axhline(abs(corr_z_n["pearson"]), color="k", ls="--", lw=1,
-               label=f"|corr(z,n)|={abs(corr_z_n['pearson']):.2f}")
-    ax.set_xticks(xpos); ax.set_xticklabels(feat_names, rotation=30, ha="right")
-    ax.set_ylabel("|corr| with z"); ax.set_title("z vs geometry features")
-    ax.legend(fontsize=8)
-
-    ax = axes[1, 0]
-    imp = [importance[fn]["drop_one_r2"] for fn in feat_names]
-    order = np.argsort(imp)[::-1]
-    ax.bar(np.arange(len(feat_names)), [imp[i] for i in order], color="#d62728")
-    ax.set_xticks(np.arange(len(feat_names)))
-    ax.set_xticklabels([feat_names[i] for i in order], rotation=30, ha="right")
-    ax.set_ylabel("drop-one-out R^2 loss (unique var of z)")
-    ax.set_title(f"feature importance for z  (dominant: {dominant_feature})")
-
-    ax = axes[1, 1]
-    labels = ["n | z", "n | 5 feats", "z | 5 feats", "z | n"]
-    vals = [r2_n_from_z, r2_n_from_feats, r2_z_from_feats, r2_z_from_n]
-    ax.bar(labels, vals, color=["#1f77b4", "#8c564b", "#e377c2", "#7f7f7f"])
-    for i, v in enumerate(vals):
-        ax.text(i, v + 0.01, f"{v:.2f}", ha="center", fontsize=9)
-    ax.set_ylim(0, 1.05); ax.set_ylabel("linear-probe R^2")
-    ax.set_title("linear probes")
-
-    ax = axes[1, 2]
-    ks = [1, 2, 4]
-    maes = [bottleneck_mae[k]["test_mae_eV"] for k in ks]
-    ax.plot(ks, maes, "o-", color="#17becf")
-    for k, mv in zip(ks, maes):
-        ax.text(k, mv, f"  {mv:.3f}", va="center", fontsize=9)
-    ax.set_xticks(ks); ax.set_xlabel("geometry-bottleneck dim")
-    ax.set_ylabel("leave-one-cluster-out test MAE (eV)")
-    ax.set_title(f"accuracy saturation\n(subset {sub['n_clusters']} clusters)")
-
-    fig.suptitle("P7: what the 1-D GNN geometry bottleneck z encodes", fontsize=14)
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(str(OUT_PNG), dpi=130)
-    plt.close(fig)
+    # ---- figure (cache the plot inputs so --replot can restyle without retraining) ----
+    pdata = dict(
+        n=n, z=z, mmax=mmax,
+        feat_names=np.array(feat_names),
+        corr_zn_pearson=float(corr_z_n["pearson"]),
+        corr_zmmax_pearson=float(corr_z_mmax["pearson"]),
+        feat_pear=np.array([abs(corr_z_feats[fn]["pearson"]) for fn in feat_names]),
+        feat_spear=np.array([abs(corr_z_feats[fn]["spearman"]) for fn in feat_names]),
+        feat_imp=np.array([importance[fn]["drop_one_r2"] for fn in feat_names]),
+        r2_n_from_z=float(r2_n_from_z), r2_n_from_feats=float(r2_n_from_feats),
+        r2_z_from_feats=float(r2_z_from_feats), r2_z_from_n=float(r2_z_from_n),
+        dominant_feature=str(dominant_feature),
+        ks=np.array([1, 2, 4]),
+        maes=np.array([bottleneck_mae[k]["test_mae_eV"] for k in (1, 2, 4)]),
+        sub_n_clusters=int(sub["n_clusters"]),
+    )
+    np.savez(str(PLOTDATA), **pdata)
+    _make_figure(pdata)
 
     # ---- console summary ----
     print(model_note)
@@ -478,4 +510,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--replot" in sys.argv:
+        replot_from_cache()          # restyle from cache, skip the bottleneck retraining
+    else:
+        main()

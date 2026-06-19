@@ -153,29 +153,27 @@ def main():
         print(f"  {name:34s}: E_low {lo}, E_high {hi}")
 
     # --- plots ---
-    fig = plt.figure(figsize=(15.5, 4.6))
-    ax1 = fig.add_subplot(1, 3, 1)
+    from okmc_reverse.figstyle import three_panel
+    fig, ax1, ax2, ax3 = three_panel()
     colors = plt.cm.viridis(np.linspace(0, 0.85, len(Tpre)))
     for Tp, c in zip(Tpre, colors):
         ax1.plot(CENTERS, res[Tp]["obs_n"], color=c, lw=1.6, alpha=0.55)
         ax1.plot(CENTERS, res[Tp]["curve"], color=c, lw=2.2, ls="--",
                  label=f"{Tp} K (R2={res[Tp]['r2']:.2f})")
     ax1.set_xlabel("T (K)"); ax1.set_ylabel("normalised rate")
-    ax1.set_title("Real Ma Fig.10(a-d) (solid) + direct fits (dashed)\npre-damage series, 3 K/min")
-    ax1.legend(fontsize=7, title="pre-damage T")
+    ax1.set_title("Curves and fits")
+    ax1.legend(fontsize=6.5, title="pre-damage T")
 
-    ax2 = fig.add_subplot(1, 3, 2)
     ax2.plot(Tpre, e_lows, "o-", color="C0", label="E_low (recovered)")
     ax2.plot(Tpre, e_highs, "s-", color="C3", label="E_high (recovered)")
     ax2.axhline(LIT["Zibrov 2016 (Kissinger, direct)"]["low"], color="C0", ls=":", alpha=0.6)
     ax2.axhline(LIT["Ryabtsev 2016 (Kissinger, direct)"]["high"], color="C3", ls=":", alpha=0.6)
-    ax2.axhspan(1.56 - 0.06, 1.56 + 0.06, color="C0", alpha=0.10)
-    ax2.axhspan(2.10 - 0.02, 2.10 + 0.02, color="C3", alpha=0.10)
+    ax2.axhspan(1.56 - 0.06, 1.56 + 0.06, color="C0", alpha=0.10, label="Zibrov 1.56 eV")
+    ax2.axhspan(2.10 - 0.02, 2.10 + 0.02, color="C3", alpha=0.10, label="Ryabtsev 2.10 eV")
     ax2.set_xlabel("pre-damage temperature (K)"); ax2.set_ylabel("de-trapping energy (eV)")
-    ax2.set_title("recovered energies vs pre-damage T\n(bands: Zibrov 1.56 / Ryabtsev 2.10, direct Kissinger)")
-    ax2.legend(fontsize=8)
+    ax2.set_title("Recovered energies")
+    ax2.legend(fontsize=7)
 
-    ax3 = fig.add_subplot(1, 3, 3)
     labels = ["This work\n(450 K)"] + list(LIT)
     lows = [res[450]["E_low"]] + [LIT[k]["low"] for k in LIT]
     highs = [res[450]["E_high"]] + [LIT[k]["high"] for k in LIT]
@@ -188,11 +186,11 @@ def main():
     ax3.errorbar([0], [res[450]["E_high"]],
                  yerr=[[res[450]["E_high"] - res[450]["E_high_ci"][0]], [res[450]["E_high_ci"][1] - res[450]["E_high"]]],
                  color="C3", capsize=4)
-    ax3.set_xticks(x); ax3.set_xticklabels(labels, fontsize=7, rotation=15, ha="right")
+    ax3.set_xticks(x); ax3.set_xticklabels(labels, fontsize=6, rotation=20, ha="right")
     ax3.set_ylabel("de-trapping energy (eV)")
-    ax3.set_title("multi-source energy validation\n(ours vs independent measurements)")
-    ax3.legend(fontsize=8)
-    fig.tight_layout(); fig.savefig("artifacts/p6_multicurve_validation.png", dpi=130)
+    ax3.set_title("Multi-source check")
+    ax3.legend(fontsize=7)
+    fig.tight_layout(); fig.savefig("artifacts/p6_multicurve_validation.png")
     print("\nplot -> artifacts/p6_multicurve_validation.png")
 
     np.savez("artifacts/p6_multicurve_validation.npz",

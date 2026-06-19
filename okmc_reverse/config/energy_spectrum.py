@@ -74,6 +74,32 @@ E_GRID_HI: float = 2.40
 N_E_GRID: int = 41                 # ~0.025 eV resolution over [1.40, 2.40]
 MAX_TRAPS: int = 24                # bound the ODE size (drop near-zero-mass bins)
 
+# --- K=3 extension (2026-06-15, for the Wielunska external curve's ~490 K shallow peak) ----------
+# The vacancy-focused K=2 prior (E_low floor 1.45 eV -> ~540 K at 3 K/min) cannot reach the ~490 K
+# shallow peak of the Wielunska self-damaged-W spectrum. K=3 adds a third, shallower Gaussian mode
+# (E_lo ~1.10-1.50 eV, below the vacancy floor -- a shallower trap, e.g. dislocation/grain-boundary
+# or sub-monovacancy trapping) without modifying the K=2 parameterization, so the Ma pipeline and
+# all its tests are untouched. The forward is K-agnostic: call energy_tds(..., names=THETA_E3_NAMES,
+# mode_keys=_MODE_KEYS3, e_grid_bounds=E_GRID3). The middle/high modes keep the K=2 vacancy ranges.
+THETA_E3_NAMES = ["E_lo",  "w_lo",  "log_c_lo",
+                  "E_mid", "w_mid", "log_c_mid",
+                  "E_hi",  "w_hi",  "log_c_hi", "depth_nm"]
+_MODE_KEYS3 = [("E_lo", "w_lo", "log_c_lo"),
+               ("E_mid", "w_mid", "log_c_mid"),
+               ("E_hi", "w_hi", "log_c_hi")]
+THETA_E3_BOUNDS = {
+    "E_lo":  (1.10, 1.50), "w_lo":  _W_BOUNDS, "log_c_lo":  _LOGC_BOUNDS,   # Shallow (below vac floor)
+    "E_mid": (1.45, 1.78), "w_mid": _W_BOUNDS, "log_c_mid": _LOGC_BOUNDS,   # monovacancy band
+    "E_hi":  (1.85, 2.20), "w_hi":  _W_BOUNDS, "log_c_hi":  _LOGC_BOUNDS,   # vacancy-cluster band
+    "depth_nm": (200.0, 1500.0),
+}
+E_GRID3 = (1.00, 2.40, 57)         # wider+finer grid so the shallow mode (E<1.40) is represented
+
+
+def sample_prior_E3(rng) -> np.ndarray:
+    """Sample the K=3 theta_E3 uniformly from THETA_E3_BOUNDS (in THETA_E3_NAMES order)."""
+    return np.array([rng.uniform(*THETA_E3_BOUNDS[name]) for name in THETA_E3_NAMES])
+
 # W-atom number density expressed per µm^3 (atomic-fraction concentration -> µm^-3 density):
 # a log10 atomic fraction `log_c` maps to density_um3 = 10**log_c * _RHO_W_PER_UM3, the same
 # convention as compare.config_to_cd_traps (count/box_volume = fraction * atoms_per_um3).
@@ -120,18 +146,27 @@ def _mode_density_on_grid(e_grid: np.ndarray, center: float, width: float,
     return total_density * g / s
 
 
-def theta_E_to_traps(theta_E) -> list:
+def theta_E_to_traps(theta_E, *, names=None, mode_keys=None, e_grid_bounds=None) -> list:
     """Map a continuous theta_E to a list of explicit-energy `EnergyTrap`s.
 
-    Each of the K Gaussian modes (the (E, w, log_c) triples in `_MODE_KEYS`) is spread over the
+    Each of the K Gaussian modes (the (E, w, log_c) triples in `mode_keys`) is spread over the
     fine energy grid; per-bin densities are summed across modes, the lowest-mass bins are dropped
     so len(traps) <= MAX_TRAPS (keeps the CD ODE fast), and each surviving bin becomes
     EnergyTrap(edet=E_i, nu=attempt_freq_detrap(E_i - EH_MIGRATION), density_um3=dens_i).
+
+    ``names``/``mode_keys``/``e_grid_bounds`` default to the K=2 parameterization (THETA_E_NAMES,
+    _MODE_KEYS, (E_GRID_LO, E_GRID_HI, N_E_GRID)). Pass the K=3 set (THETA_E3_NAMES, _MODE_KEYS3,
+    E_GRID3) to forward the K=3 extension without touching the K=2 pipeline -- the loop is K-agnostic.
     """
-    th = dict(zip(THETA_E_NAMES, np.asarray(theta_E, dtype=float)))
-    e_grid = np.linspace(E_GRID_LO, E_GRID_HI, N_E_GRID)
+    if names is None:
+        names = THETA_E_NAMES
+    if mode_keys is None:
+        mode_keys = _MODE_KEYS
+    g_lo, g_hi, g_n = e_grid_bounds if e_grid_bounds is not None else (E_GRID_LO, E_GRID_HI, N_E_GRID)
+    th = dict(zip(names, np.asarray(theta_E, dtype=float)))
+    e_grid = np.linspace(g_lo, g_hi, g_n)
     dens = np.zeros_like(e_grid)
-    for kE, kw, kc in _MODE_KEYS:
+    for kE, kw, kc in mode_keys:
         dens = dens + _mode_density_on_grid(e_grid, th[kE], th[kw], th[kc])
 
     # keep only bins with non-negligible mass, then cap to the MAX_TRAPS densest bins
@@ -161,7 +196,8 @@ def theta_E_to_traps(theta_E) -> list:
     return traps
 
 
-def energy_tds(theta_E, *, beta: float, T_edges, cd_n_points: int = 12, warp=None):
+def energy_tds(theta_E, *, beta: float, T_edges, cd_n_points: int = 12, warp=None,
+               names=None, mode_keys=None, e_grid_bounds=None):
     """Continuous-energy CD TDS for theta_E, binned onto T_edges -> (centers, rate).
 
     Mirrors compare.cd_tds plumbing exactly (dilute capture length total^(-1/3); jacobian
@@ -177,12 +213,14 @@ def energy_tds(theta_E, *, beta: float, T_edges, cd_n_points: int = 12, warp=Non
     passes the warp so its forward peaks line up with the real (cooler) curve. Caveats
     (same as P5): the warp was fit on (n,m) configs and is extrapolated to the energy spectrum.
     """
+    if names is None:
+        names = THETA_E_NAMES
     edges = np.asarray(T_edges, float)
     T0, T1 = float(edges[0]), float(edges[-1])
     stage = Stage("ramp", (T1 - T0) / beta, T0, T1, beta, 0.0, {})
 
-    th = dict(zip(THETA_E_NAMES, np.asarray(theta_E, dtype=float)))
-    traps = theta_E_to_traps(theta_E)
+    th = dict(zip(names, np.asarray(theta_E, dtype=float)))
+    traps = theta_E_to_traps(theta_E, names=names, mode_keys=mode_keys, e_grid_bounds=e_grid_bounds)
     grid = cd.Grid(length_um=th["depth_nm"] / 1000.0, n_points=cd_n_points)
     total_density_um3 = sum(t.density_um3 for t in traps)
     capture_length_um = (total_density_um3 ** (-1.0 / 3.0)) if total_density_um3 > 0 \
